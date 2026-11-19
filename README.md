@@ -45,7 +45,7 @@ LiveKit API credentials are held by the backend only. Clients receive short-live
 |---|---|
 | `backend/` | ASP.NET Core minimal API, ASP.NET Identity, EF Core (SQL Server) |
 | `frontend/` | React + Vite operator console (`livekit-client`, `@livekit/components-react`) |
-| `Unity/Demo-Livekit/` | Unity project for the headset |
+| `Unity/Demo-Livekit/` | Unity project for the headset; `Assets/LiveKitHost/` is the distributable integration |
 | `compose.yaml` | LiveKit, backend, frontend, SQL Server, Caddy (profile `vm`) |
 | `Caddyfile` | Reverse proxy configuration for the `vm` profile |
 | `.env.example` | Template for the environment file used by Docker Compose |
@@ -379,17 +379,34 @@ Access tokens already issued to the deleted account remain valid until they expi
 
 ### 6.2 Files
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `Assets/Scripts/LobbyApiClient.cs` | HTTP client for `POST /rooms` and DTOs matching the backend contracts |
-| `Assets/Scripts/LobbyHost.cs` | Lobby lifecycle: create, connect, publish audio and video |
-| `Assets/Scripts/ArBootstrap.cs` | Passthrough setup and headset camera capture |
-| `Assets/Scripts/DemoCube.cs` | Demo object, not part of the integration |
-| `Assets/XR/` | OpenXR loader and Meta Quest feature settings |
+| `Assets/LiveKitHost/` | Distributable integration, also exported as `LiveKitHost.unitypackage`. Includes its own integration guide (`Assets/LiveKitHost/README.md`). |
+| `Assets/LiveKitHost/Runtime/LobbyHost.cs` | Lobby lifecycle: create, connect, publish audio and video |
+| `Assets/LiveKitHost/Runtime/LobbyApiClient.cs` | HTTP client for `POST /rooms` and DTOs matching the backend contracts |
+| `Assets/LiveKitHost/Runtime/ArBootstrap.cs` | Headset camera permission and image capture, optional passthrough camera setup |
+| `Assets/LiveKitHost/Prefabs/LiveKitHost.prefab` | `LobbyHost` + `ArBootstrap`, configured for the shared backend |
+| `Assets/Editor/LiveKitHostExporter.cs` | Menu `Tools > LiveKit Host > Esporta pacchetto`; not part of the package |
+| `Assets/Scripts/DemoCube.cs` | Demo object, not part of the package |
+| `Assets/XR/` | OpenXR loader and Meta Quest feature settings of the demo project |
 
-### 6.3 LobbyHost
+All runtime types are in the `LiveKitHost` namespace.
 
-Serialized fields:
+### 6.3 Exporting the package
+
+From the Editor: `Tools > LiveKit Host > Esporta pacchetto`. From the command line, with the project closed:
+
+```bash
+Unity.exe -batchmode -quit -projectPath Unity/Demo-Livekit -buildTarget Android   -executeMethod LiveKitHostExporter.Export
+```
+
+Output: `Unity/Demo-Livekit/Exports/LiveKitHost.unitypackage` (ignored by Git). The prefab is created on first export and is not overwritten afterwards.
+
+The package contains only `Assets/LiveKitHost`. Package dependencies and project settings must be applied in the target project as described in `Assets/LiveKitHost/README.md`.
+
+### 6.4 Components
+
+`LobbyHost` serialized fields:
 
 | Field | Type | Description |
 |---|---|---|
@@ -398,21 +415,25 @@ Serialized fields:
 | `userId` | string | LiveKit identity. A GUID is generated when empty. |
 | `displayName` | string | Name shown to operators. A GUID is generated when empty. |
 | `connectOnStart` | bool | Calls `StartHosting()` from `Start()` |
+| `cameraSource` | ArBootstrap | Headset camera source. Defaults to the `ArBootstrap` on the same GameObject; without one, the Unity screen is published. |
 
-Public API:
+`ArBootstrap` serialized fields:
 
-```csharp
-public IEnumerator StartHosting();
-```
+| Field | Type | Description |
+|---|---|---|
+| `targetCamera` | Camera | Head camera; `Camera.main` when empty |
+| `setupPassthroughCamera` | bool | Transparent clear color, HDR and post-processing off, near clip 0.05, `ARCameraManager` and `TrackedPoseDriver` on the head camera. Enabled in the demo scene, disabled in the prefab. |
+| `captureCameraImage` | bool | Copies each camera frame to `CameraTexture` (RGBA32) |
 
-Sequence:
+`ArBootstrap` acts only in the Android player. It creates an `ARSession` and an `ARCameraManager` only if missing. No component is created automatically: both must be present in the scene (the demo scene has them on the `LobbyHost` object).
 
-1. `POST /rooms` via `LobbyApiClient.CreateLobby`.
-2. `Room.Connect` with the returned URL and token.
-3. Microphone permission, then publication of audio track `host-mic` (`SourceMicrophone`, native WebRTC echo cancellation, noise suppression, AGC).
-4. Publication of video track `host-screen`.
+Startup sequence:
 
-The call is a no-op if the component is already connected. `OnDestroy` disconnects and releases all sources. Remote audio is played back by `PlatformAudio`.
+1. `ArBootstrap` requests `horizonos.permission.HEADSET_CAMERA`.
+2. `LobbyHost` calls `POST /rooms` and connects with the returned URL and token.
+3. `LobbyHost` waits for the camera permission request to close (Android processes one request at a time), then requests the microphone.
+4. Audio track `host-mic` is published (`SourceMicrophone`, native WebRTC echo cancellation, noise suppression, AGC).
+5. Video track `host-screen` is published.
 
 Video track:
 
@@ -421,27 +442,10 @@ Video track:
 | Track name | `host-screen` |
 | Source | `SourceScreenshare` (the host grant does not include `camera`) |
 | Content on device | Headset camera image from `ArBootstrap.CameraTexture` |
-| Content in Editor, or on device if no camera frame arrives within 30 s | Unity screen (`ScreenVideoSource`) |
+| Fallback | Unity screen (`ScreenVideoSource`) in the Editor, without an active `ArBootstrap`, or if no camera frame arrives within 30 s |
 | Encoding | 30 fps max, 3 Mbps max, no simulcast |
 
-Subscribers must handle the video as a screen-share track.
-
-### 6.4 Automatic initialization
-
-`ArBootstrap` and `DemoCube` are instantiated through `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]` in every scene. They do not need to be placed in the hierarchy and cannot be disabled from the Inspector.
-
-`ArBootstrap` (Android player only):
-
-- requests `HEADSET_CAMERA` and exposes `CameraPermissionResolved`;
-- creates an `ARSession`;
-- modifies `Camera.main`: solid transparent background, HDR off, post-processing off, near clip 0.05, adds `ARCameraManager` and a `TrackedPoseDriver` bound to `<XRHMD>/centerEye*`;
-- converts the latest CPU camera image to RGBA32 every frame into `CameraTexture`.
-
-In a project with an existing XR rig, the camera configuration in `ConfigureScene()` must be removed or adapted; only the image acquisition in `Update()` is required by `LobbyHost`.
-
-`LobbyHost` waits for `ArBootstrap.CameraPermissionResolved` before requesting the microphone permission, since Android processes one permission request at a time.
-
-`DemoCube` must be removed from production builds.
+Subscribers must handle the video as a screen-share track. Remote audio is played back by `PlatformAudio`; `OnDestroy` disconnects and releases all sources.
 
 ## 7. Known limitations
 
@@ -451,6 +455,6 @@ In a project with an existing XR rig, the camera configuration in `ConfigureScen
 | Account management | Single `Admin` role. No account disabling (only deletion), no self-service password change, no audit log. |
 | Token revocation | Access tokens are not revoked on password reset or account deletion; they expire within 1 hour. |
 | CORS | Any origin is allowed. Restrict before production. |
-| Hard-coded addresses | `10.10.10.116` in `Caddyfile` and in the Unity scene (`backendUrl`, `livekitUrlOverride`). |
+| Hard-coded addresses | `10.10.10.116` in `Caddyfile`, in the Unity demo scene and in the `LiveKitHost` prefab (`backendUrl`, `livekitUrlOverride`). |
 | Room naming | `GET /rooms` does not return the headset `displayName`; the console shows the room GUID. |
 | Token storage | The frontend keeps the tokens in `sessionStorage`, or in `localStorage` when "Ricordami" is selected at sign-in (persistent for the 14-day refresh token lifetime, renewed on use). Tokens in browser storage are readable by scripts on the page. |

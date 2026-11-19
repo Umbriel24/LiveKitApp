@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 96290251}
   - component: {fileID: 96290250}
+  - component: {fileID: 96290252}
   m_Layer: 0
   m_Name: LobbyHost
   m_TagString: Untagged
@@ -147,12 +148,28 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bc27619e4a7692d47bac0d583d01743f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LobbyHost
+  m_EditorClassIdentifier: Assembly-CSharp::LiveKitHost.LobbyHost
   backendUrl: http://10.10.10.116:5250
   livekitUrlOverride: ws://10.10.10.116:7880
   userId: 
   displayName: 
   connectOnStart: 1
+  cameraSource: {fileID: 96290252}
+--- !u!114 &96290252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96290249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56c125443431b9d499e8935b011bcd64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveKitHost.ArBootstrap
+  targetCamera: {fileID: 0}
+  setupPassthroughCamera: 1
+  captureCameraImage: 1
 --- !u!4 &96290251
 Transform:
   m_ObjectHideFlags: 0
