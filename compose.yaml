@@ -29,9 +29,15 @@
       Livekit__ApiSecret: ${LIVEKIT_API_SECRET}
       DatabasePassword: ${MSSQL_SA_PASSWORD}
       ConnectionStrings__DefaultConnection: "Server=mssql_db,1433;Database=LiveKitApp;User Id=sa;TrustServerCertificate=True"
+      # Account operatore creato al primo avvio (non esiste registrazione aperta)
+      Seed__AdminEmail: ${ADMIN_EMAIL}
+      Seed__AdminPassword: ${ADMIN_PASSWORD}
     depends_on:
-      - livekit
-      - mssql_db
+      livekit:
+        condition: service_started
+      # All'avvio il backend applica le migration: il DB deve già accettare connessioni
+      mssql_db:
+        condition: service_healthy
 
   frontend:
     build:
@@ -55,6 +61,12 @@
     ports:
       - "${MSSQL_PORT:-1433}:1433"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
 
   # HTTPS per il browser: parte solo con "docker compose --profile vm up"
   caddy:
