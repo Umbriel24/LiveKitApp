@@ -31,9 +31,11 @@ public static class IdentitySeeder {
         var admin = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
         var result = await userManager.CreateAsync(admin, password);
 
+        //Un seed non valido non deve fermare il backend: POST /rooms (visore) deve restare disponibile
         if (!result.Succeeded) {
-            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
-            throw new InvalidOperationException($"Creazione dell'account admin fallita: {errors}");
+            var errors = string.Join(" ", result.Errors.Select(e => e.Description));
+            logger.LogError("Creazione dell'account admin {Email} fallita: {Errors}", email, errors);
+            return;
         }
         logger.LogInformation("Account admin {Email} creato", email);
     }
