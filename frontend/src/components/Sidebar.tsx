@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw, Users, Hash, Volume2, User, LogOut, Radio, MonitorUp } from 'lucide-react';
+import { RefreshCw, Users, Hash, Volume2, User, LogOut, Radio, MonitorUp, UserCog } from 'lucide-react';
 import { RoomDetails } from '../types/livekit';
 
 interface SidebarProps {
@@ -7,6 +7,9 @@ interface SidebarProps {
   isLoading: boolean;
   selectedRoom: string | null;
   userName: string;
+  isAdmin: boolean;
+  isUsersViewActive: boolean;
+  onOpenUsers: () => void;
   onSelectRoom: (roomName: string) => void;
   onRefresh: () => void;
   onLogout: () => void;
@@ -19,6 +22,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isLoading,
   selectedRoom,
   userName,
+  isAdmin,
+  isUsersViewActive,
+  onOpenUsers,
   onSelectRoom,
   onRefresh,
   onLogout,
@@ -56,6 +62,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span>{isCreatingLobby ? 'Creazione…' : 'Crea lobby (host)'}</span>
         </button>
       </div>
+
+      {/* Gestione account: visibile solo agli Admin */}
+      {isAdmin && (
+        <div className="admin-nav">
+          <button
+            className={`channel-item ${isUsersViewActive ? 'active' : ''}`}
+            onClick={onOpenUsers}
+          >
+            <div className="channel-info">
+              <UserCog size={18} className="channel-icon" />
+              <span className="channel-name">Gestione utenti</span>
+            </div>
+          </button>
+        </div>
+      )}
 
       {/* Sezione Stanze / Canali */}
       <div className="channels-section">
@@ -113,7 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="user-details">
           <div className="user-identity-display" title={userName}>
             <span className="username">{userName}</span>
-            <span className="user-tag">#operatore</span>
+            <span className="user-tag">{isAdmin ? '#admin' : '#operatore'}</span>
           </div>
         </div>
 

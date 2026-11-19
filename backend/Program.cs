@@ -39,6 +39,7 @@ builder.Services.AddDbContext<AppDbContext>(options => {
 //AddIdentityApiEndpoints registra UserManager, SignInManager e lo schema BearerToken.
 builder.Services
     .AddIdentityApiEndpoints<IdentityUser>()
+    .AddRoles<IdentityRole>()   //i ruoli finiscono come claim nel token (es. Admin)
     .AddEntityFrameworkStores<AppDbContext>();
 builder.Services.AddAuthorization();
 
@@ -79,6 +80,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapAuthEndpoints();
+app.MapAdminEndpoints();
 app.MapRoomEndpoints();
 app.MapTokenEndpoints();
 

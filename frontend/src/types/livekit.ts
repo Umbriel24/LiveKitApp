@@ -28,6 +28,21 @@ export interface AuthSession {
 export interface MeResponse {
   email: string;
   name: string;
+  isAdmin: boolean;
+}
+
+// Gestione account (GET/POST /admin/users)
+export interface UserSummary {
+  id: string;
+  email: string;
+  isAdmin: boolean;
+  isLockedOut: boolean;
+}
+
+export interface CreateUserRequest {
+  email: string;
+  password: string;
+  isAdmin: boolean;
 }
 
 // Risposta di POST /rooms (CreateLobbyResponse nel backend)

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { RoomStage } from './components/RoomStage';
 import { LoginForm } from './components/LoginForm';
+import { UsersPanel } from './components/UsersPanel';
 import { MeResponse, RoomDetails, TokenResponse } from './types/livekit';
 import {
   UnauthorizedError,
@@ -42,6 +43,8 @@ export function App() {
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [isCreatingLobby, setIsCreatingLobby] = useState<boolean>(false);
+  // Area principale: stanza selezionata oppure gestione utenti (solo Admin)
+  const [view, setView] = useState<'rooms' | 'users'>('rooms');
 
   const isAuthenticated = auth.status === 'authenticated';
 
@@ -53,6 +56,7 @@ export function App() {
     setConnectionDetails(null);
     setConnectionError(null);
     setIsConnecting(false);
+    setView('rooms');
     setAuth({ status: 'anonymous', message });
   }, []);
 
@@ -64,8 +68,8 @@ export function App() {
       .catch((err) => resetToLogin(err instanceof UnauthorizedError ? err.message : null));
   }, [auth.status, resetToLogin]);
 
-  const handleLogin = async (email: string, password: string) => {
-    await login(email, password);
+  const handleLogin = async (email: string, password: string, remember: boolean) => {
+    await login(email, password, remember);
     const user = await fetchMe();
     setAuth({ status: 'authenticated', user });
   };
@@ -106,6 +110,7 @@ export function App() {
 
   // Gestione selezione stanza
   const handleSelectRoom = async (roomName: string) => {
+    setView('rooms');
     if (selectedRoom === roomName && connectionDetails) {
       // Già connesso a questa stanza
       return;
@@ -134,6 +139,7 @@ export function App() {
   // Creazione lobby come host (stesso flusso di Unity): il token restituito permette lo screen share
   const handleCreateLobby = async () => {
     if (auth.status !== 'authenticated') return;
+    setView('rooms');
     setIsCreatingLobby(true);
     setConnectionError(null);
     setConnectionDetails(null);
@@ -177,19 +183,26 @@ export function App() {
         isLoading={isLoadingRooms}
         selectedRoom={selectedRoom}
         userName={auth.user.name}
+        isAdmin={auth.user.isAdmin}
+        isUsersViewActive={view === 'users'}
+        onOpenUsers={() => setView('users')}
         onSelectRoom={handleSelectRoom}
         onRefresh={() => loadRooms(true)}
         onLogout={() => resetToLogin(null)}
         onCreateLobby={handleCreateLobby}
         isCreatingLobby={isCreatingLobby}
       />
-      <RoomStage
-        selectedRoom={selectedRoom}
-        connectionDetails={connectionDetails}
-        isConnecting={isConnecting}
-        error={connectionError}
-        onDisconnect={handleDisconnect}
-      />
+      {view === 'users' && auth.user.isAdmin ? (
+        <UsersPanel currentUserEmail={auth.user.email} onUnauthorized={resetToLogin} />
+      ) : (
+        <RoomStage
+          selectedRoom={selectedRoom}
+          connectionDetails={connectionDetails}
+          isConnecting={isConnecting}
+          error={connectionError}
+          onDisconnect={handleDisconnect}
+        />
+      )}
     </div>
   );
 }

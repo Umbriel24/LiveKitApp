@@ -1,8 +1,18 @@
-import { AuthSession, CreateLobbyResponse, LoginResponse, MeResponse, RoomDetails, TokenResponse } from '../types/livekit';
+import {
+  AuthSession,
+  CreateLobbyResponse,
+  CreateUserRequest,
+  LoginResponse,
+  MeResponse,
+  RoomDetails,
+  TokenResponse,
+  UserSummary,
+} from '../types/livekit';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5250';
 
-// La sessione vive in sessionStorage: sopravvive al refresh della pagina, non alla chiusura della tab.
+// Con "Ricordami" la sessione va in localStorage e resta valida finché il refresh token (14 giorni,
+// rinnovato a ogni uso) non scade. Senza, va in sessionStorage e finisce alla chiusura della tab.
 const SESSION_KEY = 'livekit_auth_session';
 
 /** Errore lanciato quando la sessione non è più valida: l'App torna al login. */
@@ -15,29 +25,39 @@ export class UnauthorizedError extends Error {
 
 // ---------- Sessione ----------
 
-function readSession(): AuthSession | null {
+function readFrom(storage: () => Storage): AuthSession | null {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = storage().getItem(SESSION_KEY);
     return raw ? (JSON.parse(raw) as AuthSession) : null;
   } catch {
     return null;
   }
 }
 
-function writeSession(session: AuthSession | null): void {
+function removeFrom(storage: () => Storage): void {
   try {
-    if (session) {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } else {
-      sessionStorage.removeItem(SESSION_KEY);
-    }
+    storage().removeItem(SESSION_KEY);
+  } catch {
+    // Storage non disponibile: niente da rimuovere
+  }
+}
+
+// Ricorda in quale storage scrivere anche quando il token viene rinnovato
+let rememberSession = readFrom(() => localStorage) !== null;
+let memorySession: AuthSession | null = readFrom(() => localStorage) ?? readFrom(() => sessionStorage);
+
+function writeSession(session: AuthSession | null): void {
+  memorySession = session;
+  removeFrom(() => localStorage);
+  removeFrom(() => sessionStorage);
+  if (!session) return;
+
+  try {
+    (rememberSession ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(session));
   } catch {
     // Storage non disponibile (es. navigazione privata restrittiva): la sessione resta solo in memoria
   }
-  memorySession = session;
 }
-
-let memorySession: AuthSession | null = readSession();
 
 function toSession(response: LoginResponse): AuthSession {
   return {
@@ -58,8 +78,8 @@ export function logout(): void {
 
 // ---------- Autenticazione ----------
 
-/** POST /auth/login: in caso di successo salva la sessione. */
-export async function login(email: string, password: string): Promise<void> {
+/** POST /auth/login: in caso di successo salva la sessione (in localStorage se `remember`). */
+export async function login(email: string, password: string, remember: boolean): Promise<void> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -80,6 +100,7 @@ export async function login(email: string, password: string): Promise<void> {
     throw new Error(`Errore durante il login: ${response.status} ${response.statusText}`);
   }
 
+  rememberSession = remember;
   writeSession(toSession(await response.json()));
 }
 
@@ -200,4 +221,49 @@ export async function createLobby(userId: string, displayName: string): Promise<
   }
 
   return response.json();
+}
+
+// ---------- Amministrazione account (ruolo Admin) ----------
+
+// Messaggio leggibile da un ProblemDetails / ValidationProblem di ASP.NET
+async function problemMessage(response: Response, fallback: string): Promise<string> {
+  const problem = await response.json().catch(() => null);
+  if (problem?.errors) {
+    return Object.values(problem.errors as Record<string, string[]>).flat().join(' ');
+  }
+  return problem?.detail ?? `${fallback}: ${response.status} ${response.statusText}`;
+}
+
+/** GET /admin/users */
+export async function fetchUsers(): Promise<UserSummary[]> {
+  const response = await authFetch('/admin/users', { headers: { 'Accept': 'application/json' } });
+  if (!response.ok) throw new Error(await problemMessage(response, 'Errore durante il recupero degli utenti'));
+  return response.json();
+}
+
+/** POST /admin/users */
+export async function createUser(request: CreateUserRequest): Promise<UserSummary> {
+  const response = await authFetch('/admin/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) throw new Error(await problemMessage(response, 'Errore durante la creazione dell\'utente'));
+  return response.json();
+}
+
+/** PUT /admin/users/{id}/password */
+export async function resetUserPassword(id: string, password: string): Promise<void> {
+  const response = await authFetch(`/admin/users/${encodeURIComponent(id)}/password`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  if (!response.ok) throw new Error(await problemMessage(response, 'Errore durante il cambio password'));
+}
+
+/** DELETE /admin/users/{id} */
+export async function deleteUser(id: string): Promise<void> {
+  const response = await authFetch(`/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  if (!response.ok) throw new Error(await problemMessage(response, 'Errore durante l\'eliminazione dell\'utente'));
 }

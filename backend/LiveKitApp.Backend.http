@@ -44,3 +44,33 @@ Content-Type: application/json
   "userId": "unity-user-1",
   "displayName": "Mario"
 }
+
+### Elenco account (solo Admin)
+GET {{host}}/admin/users
+Accept: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### Crea un operatore (solo Admin)
+# @name newUser
+POST {{host}}/admin/users
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+{
+  "email": "operatore@example.com",
+  "password": "Operatore1!",
+  "isAdmin": false
+}
+
+### Nuova password (solo Admin)
+PUT {{host}}/admin/users/{{newUser.response.body.id}}/password
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+{
+  "password": "Nuova1!pass"
+}
+
+### Elimina l'account (solo Admin)
+DELETE {{host}}/admin/users/{{newUser.response.body.id}}
+Authorization: Bearer {{login.response.body.accessToken}}

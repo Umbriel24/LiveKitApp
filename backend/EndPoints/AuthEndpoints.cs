@@ -54,7 +54,7 @@ public static class AuthEndpoints {
         auth.MapGet("/me", (ClaimsPrincipal user) => {
             var name = user.Identity?.Name ?? string.Empty;
             var email = user.FindFirstValue(ClaimTypes.Email) ?? name;
-            return TypedResults.Ok(new MeResponse(email, name));
+            return TypedResults.Ok(new MeResponse(email, name, user.IsInRole(Roles.Admin)));
         }).RequireAuthorization();
     }
 }
