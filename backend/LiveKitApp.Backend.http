@@ -1,14 +1,42 @@
 @host = http://localhost:5250
 
-### Crei un token con identity Alice
-GET {{host}}/token?room=test&identity=alice
-Accept: application/json
+### Login operatore (account creato dal seed: Seed:AdminEmail / Seed:AdminPassword)
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
 
-### Get di tutte le stanze
+{
+  "email": "admin@example.com",
+  "password": "Password1!"
+}
+
+### Chi sono
+GET {{host}}/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### Rinnova l'access token
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.refreshToken}}"
+}
+
+### Get di tutte le stanze (richiede login)
+GET {{host}}/rooms
+Accept: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### Senza token: deve rispondere 401
 GET {{host}}/rooms
 Accept: application/json
 
-### Crea una lobby (come farebbe Unity)
+### Token viewer per una stanza (identity e nome dal login)
+GET {{host}}/token?room=test
+Accept: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### Crea una lobby (come farebbe Unity): aperto, senza login
 POST {{host}}/rooms
 Content-Type: application/json
 

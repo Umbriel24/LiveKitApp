@@ -25,8 +25,9 @@ public static class RoomEndpoints {
                 select new RoomDetailsToShow(sid, name, numParticipant)
             ];
             return Results.Ok(roomList);
-        });
+        }).RequireAuthorization();
 
+        //Aperto: lo chiama il visore Unity, che per ora non si autentica
         rooms.MapPost("/", async (CreateLobbyRequest request, TokenFactory factory, RoomServiceClient roomServiceClient) => {
             const uint departureTimeSeconds = 180, emptyTimeoutInSeconds = 30;
             

@@ -3,6 +3,7 @@ using LiveKitApp.Backend;
 using LiveKitApp.Backend.Database;
 using LiveKitApp.Backend.EndPoints;
 using LiveKitApp.Backend.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -33,6 +34,13 @@ var csb = new SqlConnectionStringBuilder(builder.Configuration.GetConnectionStri
 builder.Services.AddDbContext<AppDbContext>(options => {
     options.UseSqlServer(csb.ConnectionString);
 });
+
+//Identity per gli operatori browser: login con bearer token (header Authorization).
+//AddIdentityApiEndpoints registra UserManager, SignInManager e lo schema BearerToken.
+builder.Services
+    .AddIdentityApiEndpoints<IdentityUser>()
+    .AddEntityFrameworkStores<AppDbContext>();
+builder.Services.AddAuthorization();
 
 builder.Services.AddSingleton<TokenFactory>();
 
@@ -67,7 +75,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapAuthEndpoints();
 app.MapRoomEndpoints();
 app.MapTokenEndpoints();
+
+await IdentitySeeder.SeedAsync(app.Services);
 
 app.Run();
