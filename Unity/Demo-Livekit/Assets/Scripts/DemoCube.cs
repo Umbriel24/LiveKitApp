@@ -7,10 +7,13 @@ public class DemoCube : MonoBehaviour {
 
     private const float RotationSpeed = 90f;
     private const float ColorCycleSeconds = 8f;
+    private const float PlaceAfterSeconds = 2f;
+    private const float PlaceDistance = 1.5f;
 
     private Material _material;
     private float _direction = 1f;
     private float _hue;
+    private bool _placed;
 
     //Si crea da solo all'avvio: non serve modificare la scena
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -18,7 +21,7 @@ public class DemoCube : MonoBehaviour {
         var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
         cube.name = "DemoCube";
         cube.transform.position = new Vector3(0f, 1f, -6f);
-        cube.transform.localScale = Vector3.one * 1.5f;
+        cube.transform.localScale = Vector3.one * 0.3f;
         cube.AddComponent<DemoCube>();
     }
 
@@ -31,6 +34,14 @@ public class DemoCube : MonoBehaviour {
     }
 
     private void Update() {
+        //In AR la posizione della testa si conosce solo dopo l'avvio: il cubo va davanti a chi guarda
+        if (!_placed && Time.timeSinceLevelLoad > PlaceAfterSeconds && Camera.main != null) {
+            var view = Camera.main.transform;
+            var forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+            transform.position = view.position + forward * PlaceDistance;
+            _placed = true;
+        }
+
         if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame) {
             _direction = -_direction;
             _hue += 0.33f;
