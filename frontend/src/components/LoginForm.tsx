@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Radio, LogIn } from 'lucide-react';
 
 interface LoginFormProps {
-  onLogin: (email: string, password: string) => Promise<void>;
+  onLogin: (email: string, password: string, remember: boolean) => Promise<void>;
   initialError?: string | null;
 }
 
@@ -10,6 +10,7 @@ interface LoginFormProps {
 export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, initialError = null }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -18,7 +19,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, initialError = nu
     setIsSubmitting(true);
     setError(null);
     try {
-      await onLogin(email.trim(), password);
+      await onLogin(email.trim(), password, remember);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Errore sconosciuto durante il login.');
       setIsSubmitting(false);
@@ -56,6 +57,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, initialError = nu
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+
+        <label className="login-remember">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          <span>Ricordami su questo dispositivo</span>
+        </label>
 
         {error && <p className="login-error" role="alert">{error}</p>}
 
