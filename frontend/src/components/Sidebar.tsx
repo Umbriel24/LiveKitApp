@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
-import { RefreshCw, Users, Hash, Volume2, User, Edit3, Check, Radio, MonitorUp } from 'lucide-react';
+import React from 'react';
+import { RefreshCw, Users, Hash, Volume2, User, LogOut, Radio, MonitorUp } from 'lucide-react';
 import { RoomDetails } from '../types/livekit';
 
 interface SidebarProps {
   rooms: RoomDetails[];
   isLoading: boolean;
   selectedRoom: string | null;
-  identity: string;
+  userName: string;
   onSelectRoom: (roomName: string) => void;
   onRefresh: () => void;
-  onUpdateIdentity: (newIdentity: string) => void;
+  onLogout: () => void;
   onCreateLobby: () => void;
   isCreatingLobby: boolean;
 }
@@ -18,40 +18,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   rooms,
   isLoading,
   selectedRoom,
-  identity,
+  userName,
   onSelectRoom,
   onRefresh,
-  onUpdateIdentity,
+  onLogout,
   onCreateLobby,
   isCreatingLobby,
 }) => {
-  const [isEditingIdentity, setIsEditingIdentity] = useState(false);
-  const [inputIdentity, setInputIdentity] = useState(identity);
-
-  const handleStartEdit = () => {
-    setInputIdentity(identity);
-    setIsEditingIdentity(true);
-  };
-
-  const handleSaveIdentity = () => {
-    const trimmed = inputIdentity.trim();
-    if (trimmed.length > 0) {
-      onUpdateIdentity(trimmed);
-    } else {
-      setInputIdentity(identity);
-    }
-    setIsEditingIdentity(false);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleSaveIdentity();
-    } else if (e.key === 'Escape') {
-      setInputIdentity(identity);
-      setIsEditingIdentity(false);
-    }
-  };
-
   return (
     <aside className="discord-sidebar">
       {/* Header Lobby */}
@@ -136,45 +109,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="online-status-dot" title="Online" />
         </div>
 
+        {/* Il nome mostrato nelle stanze arriva dal login (backend), non è modificabile qui */}
         <div className="user-details">
-          {isEditingIdentity ? (
-            <div className="identity-edit-form">
-              <input
-                type="text"
-                className="identity-input"
-                value={inputIdentity}
-                autoFocus
-                maxLength={32}
-                onChange={(e) => setInputIdentity(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onBlur={handleSaveIdentity}
-              />
-              <button
-                className="save-identity-btn"
-                onClick={handleSaveIdentity}
-                title="Salva nickname"
-              >
-                <Check size={14} />
-              </button>
-            </div>
-          ) : (
-            <div className="user-identity-display" onClick={handleStartEdit} title="Clicca per modificare il nickname">
-              <span className="username">{identity}</span>
-              <span className="user-tag">#web</span>
-            </div>
-          )}
+          <div className="user-identity-display" title={userName}>
+            <span className="username">{userName}</span>
+            <span className="user-tag">#operatore</span>
+          </div>
         </div>
 
-        {!isEditingIdentity && (
-          <button
-            className="edit-profile-btn"
-            onClick={handleStartEdit}
-            title="Modifica nickname"
-            aria-label="Modifica nickname"
-          >
-            <Edit3 size={15} />
-          </button>
-        )}
+        <button
+          className="edit-profile-btn"
+          onClick={onLogout}
+          title="Esci"
+          aria-label="Esci"
+        >
+          <LogOut size={15} />
+        </button>
       </div>
     </aside>
   );
