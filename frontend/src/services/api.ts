@@ -60,11 +60,17 @@ export function logout(): void {
 
 /** POST /auth/login: in caso di successo salva la sessione. */
 export async function login(email: string, password: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+  } catch {
+    // fetch fallisce senza risposta: backend spento, URL errato o certificato non accettato
+    throw new Error(`Backend non raggiungibile (${API_BASE_URL})`);
+  }
 
   if (response.status === 401) {
     const problem = await response.json().catch(() => null);
