@@ -1,16 +1,22 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { RoomStage } from './components/RoomStage';
-import { RoomDetails, TokenResponse } from './types/livekit';
-import { createLobby, fetchRooms, fetchToken } from './services/api';
+import { LoginForm } from './components/LoginForm';
+import { MeResponse, RoomDetails, TokenResponse } from './types/livekit';
+import {
+  UnauthorizedError,
+  createLobby,
+  fetchMe,
+  fetchRooms,
+  fetchToken,
+  hasSession,
+  login,
+  logout,
+} from './services/api';
 
-// Il nickname è salvato tra le sessioni (stessa chiave di prima, per non perdere quelli già scelti)
-const STORAGE_KEY_DISPLAY_NAME = 'livekit_identity';
-
-// Identity LiveKit: deve essere univoca nella stanza, altrimenti il partecipante precedente
-// con la stessa identity viene espulso. Generata a ogni caricamento della pagina, quindi
-// ogni tab ha la sua. crypto.randomUUID() esiste solo in contesti sicuri (HTTPS o localhost),
-// per questo c'è il fallback su getRandomValues (es. accesso da un altro PC in LAN via http).
+// Identity usata solo per "Crea lobby (host)", che simula il visore Unity (endpoint senza login).
+// Deve essere univoca nella stanza: generata a ogni caricamento, quindi ogni tab ha la sua.
+// crypto.randomUUID() esiste solo in contesti sicuri (HTTPS o localhost): fallback su getRandomValues.
 function generateParticipantId(): string {
   if (typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -21,19 +27,14 @@ function generateParticipantId(): string {
 
 const PARTICIPANT_ID = generateParticipantId();
 
-function getInitialDisplayName(): string {
-  const saved = localStorage.getItem(STORAGE_KEY_DISPLAY_NAME);
-  if (saved && saved.trim().length > 0) {
-    return saved.trim();
-  }
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  const generated = `WebUser-${randomSuffix}`;
-  localStorage.setItem(STORAGE_KEY_DISPLAY_NAME, generated);
-  return generated;
-}
+type AuthState =
+  | { status: 'checking' }
+  | { status: 'anonymous'; message: string | null }
+  | { status: 'authenticated'; user: MeResponse };
 
 export function App() {
-  const [displayName, setDisplayName] = useState<string>(getInitialDisplayName);
+  const [auth, setAuth] = useState<AuthState>(() =>
+    hasSession() ? { status: 'checking' } : { status: 'anonymous', message: null });
   const [rooms, setRooms] = useState<RoomDetails[]>([]);
   const [isLoadingRooms, setIsLoadingRooms] = useState<boolean>(false);
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
@@ -41,6 +42,33 @@ export function App() {
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [isCreatingLobby, setIsCreatingLobby] = useState<boolean>(false);
+
+  const isAuthenticated = auth.status === 'authenticated';
+
+  // Torna al login azzerando lo stato della stanza
+  const resetToLogin = useCallback((message: string | null) => {
+    logout();
+    setRooms([]);
+    setSelectedRoom(null);
+    setConnectionDetails(null);
+    setConnectionError(null);
+    setIsConnecting(false);
+    setAuth({ status: 'anonymous', message });
+  }, []);
+
+  // Sessione salvata da un caricamento precedente: verifica che sia ancora valida
+  useEffect(() => {
+    if (auth.status !== 'checking') return;
+    fetchMe()
+      .then((user) => setAuth({ status: 'authenticated', user }))
+      .catch((err) => resetToLogin(err instanceof UnauthorizedError ? err.message : null));
+  }, [auth.status, resetToLogin]);
+
+  const handleLogin = async (email: string, password: string) => {
+    await login(email, password);
+    const user = await fetchMe();
+    setAuth({ status: 'authenticated', user });
+  };
 
   // Caricamento stanze dal backend
   const loadRooms = useCallback(async (manual = false) => {
@@ -51,16 +79,21 @@ export function App() {
       const data = await fetchRooms();
       setRooms(data);
     } catch (err) {
+      if (err instanceof UnauthorizedError) {
+        resetToLogin(err.message);
+        return;
+      }
       console.warn('Impossibile recuperare l\'elenco delle stanze:', err);
     } finally {
       if (manual) {
         setIsLoadingRooms(false);
       }
     }
-  }, []);
+  }, [resetToLogin]);
 
-  // Polling automatico ogni 5 secondi
+  // Polling automatico ogni 5 secondi, solo da loggati
   useEffect(() => {
+    if (!isAuthenticated) return;
     loadRooms(true);
     const intervalId = window.setInterval(() => {
       loadRooms(false);
@@ -69,7 +102,7 @@ export function App() {
     return () => {
       window.clearInterval(intervalId);
     };
-  }, [loadRooms]);
+  }, [isAuthenticated, loadRooms]);
 
   // Gestione selezione stanza
   const handleSelectRoom = async (roomName: string) => {
@@ -84,9 +117,13 @@ export function App() {
     setConnectionDetails(null);
 
     try {
-      const tokenData = await fetchToken(roomName, PARTICIPANT_ID, displayName);
+      const tokenData = await fetchToken(roomName);
       setConnectionDetails(tokenData);
     } catch (err: unknown) {
+      if (err instanceof UnauthorizedError) {
+        resetToLogin(err.message);
+        return;
+      }
       const message = err instanceof Error ? err.message : 'Errore sconosciuto durante la connessione.';
       setConnectionError(message);
     } finally {
@@ -96,12 +133,13 @@ export function App() {
 
   // Creazione lobby come host (stesso flusso di Unity): il token restituito permette lo screen share
   const handleCreateLobby = async () => {
+    if (auth.status !== 'authenticated') return;
     setIsCreatingLobby(true);
     setConnectionError(null);
     setConnectionDetails(null);
 
     try {
-      const lobby = await createLobby(PARTICIPANT_ID, displayName);
+      const lobby = await createLobby(PARTICIPANT_ID, auth.user.name);
       setSelectedRoom(lobby.roomName);
       setConnectionDetails(lobby.connection);
       loadRooms(false);
@@ -124,14 +162,13 @@ export function App() {
     loadRooms(false);
   };
 
-  // Aggiornamento nickname
-  const handleUpdateIdentity = (newDisplayName: string) => {
-    const trimmed = newDisplayName.trim();
-    if (trimmed.length > 0) {
-      setDisplayName(trimmed);
-      localStorage.setItem(STORAGE_KEY_DISPLAY_NAME, trimmed);
-    }
-  };
+  if (auth.status === 'checking') {
+    return <div className="login-screen" aria-busy="true" />;
+  }
+
+  if (auth.status === 'anonymous') {
+    return <LoginForm onLogin={handleLogin} initialError={auth.message} />;
+  }
 
   return (
     <div className="discord-app-layout">
@@ -139,10 +176,10 @@ export function App() {
         rooms={rooms}
         isLoading={isLoadingRooms}
         selectedRoom={selectedRoom}
-        identity={displayName}
+        userName={auth.user.name}
         onSelectRoom={handleSelectRoom}
         onRefresh={() => loadRooms(true)}
-        onUpdateIdentity={handleUpdateIdentity}
+        onLogout={() => resetToLogin(null)}
         onCreateLobby={handleCreateLobby}
         isCreatingLobby={isCreatingLobby}
       />
