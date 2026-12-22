@@ -1,6 +1,6 @@
+using System;
 using UnityEngine;
 #if UNITY_ANDROID
-using System;
 using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine.Android;
@@ -41,11 +41,33 @@ namespace LiveKitHost {
         //LobbyHost lo aspetta prima di chiedere il microfono: Android gestisce una richiesta alla volta.
         public bool CameraPermissionResolved { get; private set; }
 
+        //Configurazione AR completata (sessione e ARCameraManager pronti). Chi gestisce la vista del visore
+        //(StreamCompositor) la riapplica qui, perché la configurazione avviene dopo la richiesta del permesso.
+        public event Action SetupCompleted;
+
         private static bool IsAndroidPlayer => Application.platform == RuntimePlatform.Android;
+
+        private bool _passthroughActive = true;
 
         private void Awake() {
             if (!IsAndroidPlayer) CameraPermissionResolved = true;
         }
+
+        //Passthrough acceso (AR) o spento (VR). Con il passthrough spento non arrivano immagini dalla camera.
+        public void SetPassthroughActive(bool active) {
+            _passthroughActive = active;
+            ApplyPassthroughState();
+        }
+
+#if !UNITY_ANDROID
+        private void ApplyPassthroughState() { }
+
+        public bool TryGetCameraIntrinsics(out float verticalFov, out float aspect) {
+            verticalFov = 0f;
+            aspect = 0f;
+            return false;
+        }
+#endif
 
 #if UNITY_ANDROID
         private const string HeadsetCameraPermission = "horizonos.permission.HEADSET_CAMERA";
@@ -84,8 +106,28 @@ namespace LiveKitHost {
             //senza permesso, quindi va riavviato per ricevere le immagini
             if (existingManager != null && !hadPermission) {
                 _cameraManager.enabled = false;
-                _cameraManager.enabled = true;
             }
+            ApplyPassthroughState();
+            SetupCompleted?.Invoke();
+        }
+
+        private void ApplyPassthroughState() {
+            if (_cameraManager != null) _cameraManager.enabled = _passthroughActive;
+        }
+
+        //Campo visivo verticale e rapporto d'aspetto della camera RGB, dai parametri intrinseci
+        public bool TryGetCameraIntrinsics(out float verticalFov, out float aspect) {
+            verticalFov = 0f;
+            aspect = 0f;
+            if (_cameraManager == null || !_cameraManager.enabled
+                || !_cameraManager.TryGetIntrinsics(out var intrinsics)
+                || intrinsics.focalLength.y <= 0f || intrinsics.resolution.y <= 0) {
+                return false;
+            }
+
+            verticalFov = 2f * Mathf.Atan(intrinsics.resolution.y * 0.5f / intrinsics.focalLength.y) * Mathf.Rad2Deg;
+            aspect = (float)intrinsics.resolution.x / intrinsics.resolution.y;
+            return true;
         }
 
         private IEnumerator RequestCameraPermission() {

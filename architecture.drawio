@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="architettura" name="Architettura">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1780" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="LiveKitApp: architettura" style="html=1;whiteSpace=wrap;fontSize=12;text;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="docker" value="&lt;b&gt;Docker Compose&lt;/b&gt; (compose.yaml)" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=2;verticalAlign=top;spacingTop=8;fontSize=14;fillColor=none;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="540" y="100" width="680" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="visore" value="&lt;b&gt;Visore Meta Quest 3&lt;/b&gt;&lt;br&gt;Unity, Android" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=2;verticalAlign=top;spacingTop=8;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="20" y="120" width="260" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="ar" value="&lt;b&gt;ArBootstrap&lt;/b&gt;&lt;br&gt;Permesso e immagini camera, passthrough" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="visore">
+          <mxGeometry x="15" y="60" width="230" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="comp" value="&lt;b&gt;StreamCompositor&lt;/b&gt;&lt;br&gt;Compone il video, modalità AR / VR" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="visore">
+          <mxGeometry x="15" y="155" width="230" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="lobby" value="&lt;b&gt;LobbyHost&lt;/b&gt;&lt;br&gt;&lt;br&gt;Crea la lobby (LobbyApiClient)&lt;br&gt;&lt;br&gt;Si connette alla stanza come host&lt;br&gt;&lt;br&gt;Pubblica video e microfono&lt;br&gt;&lt;br&gt;Riproduce l'audio degli operatori" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="visore">
+          <mxGeometry x="15" y="250" width="230" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="&lt;b&gt;Browser operatore&lt;/b&gt;&lt;br&gt;React, Vite" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=2;verticalAlign=top;spacingTop=8;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="120" width="260" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" value="&lt;b&gt;LoginForm, Sidebar, UsersPanel&lt;/b&gt;&lt;br&gt;Accesso, elenco stanze,&lt;br&gt;gestione utenti (solo Admin)&lt;br&gt;Chiamate HTTP in services/api.ts" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="browser">
+          <mxGeometry x="15" y="230" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="stage" value="&lt;b&gt;RoomStage&lt;/b&gt;&lt;br&gt;livekit-client,&lt;br&gt;@livekit/components-react" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="browser">
+          <mxGeometry x="15" y="450" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="sql" value="&lt;b&gt;SQL Server&lt;/b&gt;&lt;br&gt;Account e ruoli (ASP.NET Identity)" style="html=1;whiteSpace=wrap;fontSize=12;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="580" y="150" width="240" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="front" value="&lt;b&gt;Frontend&lt;/b&gt;&lt;br&gt;File statici, porta 5173" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="940" y="160" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="back" value="&lt;b&gt;Backend&lt;/b&gt;&lt;br&gt;ASP.NET Core, .NET 10, porta 5250&lt;br&gt;Autentica gli operatori, crea le stanze, firma i token LiveKit" style="html=1;whiteSpace=wrap;fontSize=12;spacing=8;rounded=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="350" width="240" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="lk" value="&lt;b&gt;LiveKit server&lt;/b&gt; (SFU WebRTC)&lt;br&gt;7880 segnalazione e API&lt;br&gt;7881/TCP e 7882/UDP media" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="570" width="240" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="caddy" value="&lt;b&gt;Caddy&lt;/b&gt; (opzionale, profilo vm): HTTPS per l'accesso dalla rete locale&lt;br&gt;443 → frontend &amp;nbsp;&amp;nbsp; 8443 → backend &amp;nbsp;&amp;nbsp; 7443 → segnalazione LiveKit" style="html=1;whiteSpace=wrap;fontSize=12;rounded=1;arcSize=6;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="740" width="600" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="immagine camera" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="ar" target="comp">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="OutputTexture" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="comp" target="lobby">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="&lt;b&gt;POST /rooms&lt;/b&gt;&lt;br&gt;senza autenticazione&lt;br&gt;riceve token host e URL" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.1061;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="lobby" target="back">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="&lt;b&gt;WebRTC&lt;/b&gt;&lt;br&gt;pubblica host-screen (video)&lt;br&gt;e host-mic (audio)&lt;br&gt;riceve l'audio degli operatori" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.7727;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="lobby" target="lk">
+          <mxGeometry x="-0.1" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="&lt;b&gt;HTTP&lt;/b&gt;&lt;br&gt;carica la console" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.1081;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="browser" target="front">
+          <mxGeometry x="-0.125" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="&lt;b&gt;HTTP&lt;/b&gt;, bearer token dopo il login&lt;br&gt;/auth, /rooms, /token&lt;br&gt;/admin/users (ruolo Admin)" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="ui" target="back">
+          <mxGeometry x="-0.55" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="&lt;b&gt;WebRTC&lt;/b&gt;&lt;br&gt;riceve video e audio&lt;br&gt;pubblica solo il microfono" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="stage" target="lk">
+          <mxGeometry x="-0.55" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="&lt;b&gt;HTTPS / WSS&lt;/b&gt;&lt;br&gt;al posto delle porte dirette" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;exitX=0;exitY=0.8986;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="browser" target="caddy">
+          <mxGeometry x="-0.125" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="EF Core, porta 1433" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#b36b00;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" edge="1" parent="1" source="back" target="sql">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="RoomService API&lt;br&gt;http://livekit:7880" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="back" target="lk">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="legend" value="Legenda" style="html=1;whiteSpace=wrap;fontSize=12;text;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="880" width="200" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="l1" value="" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <mxPoint x="40" y="920" as="sourcePoint" />
+            <mxPoint x="110" y="920" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l1t" value="HTTP" style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="125" y="908" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <mxPoint x="40" y="945" as="sourcePoint" />
+            <mxPoint x="110" y="945" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l2t" value="WebRTC (audio e video)" style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="125" y="933" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="l3" value="" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#b36b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <mxPoint x="40" y="970" as="sourcePoint" />
+            <mxPoint x="110" y="970" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l3t" value="SQL" style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="125" y="958" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="l4" value="" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <mxPoint x="40" y="995" as="sourcePoint" />
+            <mxPoint x="110" y="995" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l4t" value="Percorso opzionale (profilo vm)" style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="125" y="983" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="&lt;b&gt;Note&lt;/b&gt;&lt;br&gt;Le credenziali API di LiveKit restano nel backend: i client ricevono solo un token valido per una stanza.&lt;br&gt;Audio e video non passano da Caddy: vanno direttamente alle porte 7881 e 7882 di LiveKit.&lt;br&gt;Il visore può usare livekitUrlOverride per collegarsi a LiveKit senza passare da Caddy." style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="540" y="880" width="900" height="90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="flusso-visore" name="Flusso visore">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="880" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Flusso: il visore crea la lobby" style="html=1;whiteSpace=wrap;fontSize=12;text;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v" value="&lt;b&gt;Visore&lt;/b&gt;&lt;br&gt;LobbyHost" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlLifeline;perimeter=lifelinePerimeter;size=50;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="100" y="80" width="200" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="b" value="&lt;b&gt;Backend&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlLifeline;perimeter=lifelinePerimeter;size=50;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="550" y="80" width="200" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="l" value="&lt;b&gt;LiveKit server&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlLifeline;perimeter=lifelinePerimeter;size=50;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="80" width="200" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="1. POST /rooms { userId, displayName }" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.1447;exitPerimeter=0;entryX=0.5;entryY=0.1447;entryPerimeter=0;" edge="1" parent="1" source="v" target="b">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m1" value="2. CreateRoom (nome GUID, displayName nei metadati)" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.2237;exitPerimeter=0;entryX=0.5;entryY=0.2237;entryPerimeter=0;" edge="1" parent="1" source="b" target="l">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="3. stanza creata" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.2895;exitPerimeter=0;entryX=0.5;entryY=0.2895;entryPerimeter=0;" edge="1" parent="1" source="l" target="b">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=0.3421;exitPerimeter=0;entryX=0.5;entryY=0.3816;entryPerimeter=0;" edge="1" parent="1" source="b" target="b">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="340" />
+              <mxPoint x="690" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mt3" value="4. Firma il token host: microfono&lt;br&gt;e condivisione schermo" style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="698" y="332" width="300" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="5. roomName, token host, URL LiveKit" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.4474;exitPerimeter=0;entryX=0.5;entryY=0.4474;entryPerimeter=0;" edge="1" parent="1" source="b" target="v">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="6. Connessione WebRTC con il token" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.5395;exitPerimeter=0;entryX=0.5;entryY=0.5395;entryPerimeter=0;" edge="1" parent="1" source="v" target="l">
+          <mxGeometry x="-0.5" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=0.5921;exitPerimeter=0;entryX=0.5;entryY=0.6316;entryPerimeter=0;" edge="1" parent="1" source="v" target="v">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="530" />
+              <mxPoint x="240" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mt6" value="7. Attende la chiusura della richiesta permesso&lt;br&gt;camera, poi chiede il permesso microfono" style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="248" y="522" width="300" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="8. Pubblica host-mic (microfono)" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.7105;exitPerimeter=0;entryX=0.5;entryY=0.7105;entryPerimeter=0;" edge="1" parent="1" source="v" target="l">
+          <mxGeometry x="-0.5" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="9. Pubblica host-screen (video come screen share)" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.7895;exitPerimeter=0;entryX=0.5;entryY=0.7895;entryPerimeter=0;" edge="1" parent="1" source="v" target="l">
+          <mxGeometry x="-0.5" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="10. Audio degli operatori" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.8684;exitPerimeter=0;entryX=0.5;entryY=0.8684;entryPerimeter=0;" edge="1" parent="1" source="l" target="v">
+          <mxGeometry x="0.5" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="n0" value="La stanza si chiude dopo 30 s se nessuno entra, o 180 s dopo l'uscita dell'ultimo partecipante." style="html=1;whiteSpace=wrap;fontSize=12;shape=note;size=12;align=left;spacing=8;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="240" width="220" height="80" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="flusso-operatore" name="Flusso operatore">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="1130" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Flusso: l'operatore entra nella stanza" style="html=1;whiteSpace=wrap;fontSize=12;text;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="fr0" value="ogni 5 s" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlFrame;width=80;height=26;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="60" y="495" width="1420" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="w" value="&lt;b&gt;Browser operatore&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlLifeline;perimeter=lifelinePerimeter;size=50;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="200" height="1010" as="geometry" />
+        </mxCell>
+        <mxCell id="b" value="&lt;b&gt;Backend&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlLifeline;perimeter=lifelinePerimeter;size=50;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="500" y="80" width="200" height="1010" as="geometry" />
+        </mxCell>
+        <mxCell id="d" value="&lt;b&gt;SQL Server&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlLifeline;perimeter=lifelinePerimeter;size=50;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="880" y="80" width="200" height="1010" as="geometry" />
+        </mxCell>
+        <mxCell id="l" value="&lt;b&gt;LiveKit server&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=12;shape=umlLifeline;perimeter=lifelinePerimeter;size=50;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="80" width="200" height="1010" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="1. POST /auth/login { email, password }" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.1089;exitPerimeter=0;entryX=0.5;entryY=0.1089;entryPerimeter=0;" edge="1" parent="1" source="w" target="b">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m1" value="2. Cerca account e ruoli" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#b36b00;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.1584;exitPerimeter=0;entryX=0.5;entryY=0.1584;entryPerimeter=0;" edge="1" parent="1" source="b" target="d">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="3. account" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#b36b00;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.2079;exitPerimeter=0;entryX=0.5;entryY=0.2079;entryPerimeter=0;" edge="1" parent="1" source="d" target="b">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="4. accessToken (1 ora), refreshToken (14 giorni)" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.2574;exitPerimeter=0;entryX=0.5;entryY=0.2574;entryPerimeter=0;" edge="1" parent="1" source="b" target="w">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="5. GET /auth/me" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.3168;exitPerimeter=0;entryX=0.5;entryY=0.3168;entryPerimeter=0;" edge="1" parent="1" source="w" target="b">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="6. email, name, isAdmin" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.3663;exitPerimeter=0;entryX=0.5;entryY=0.3663;entryPerimeter=0;" edge="1" parent="1" source="b" target="w">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="7. GET /rooms" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.4653;exitPerimeter=0;entryX=0.5;entryY=0.4653;entryPerimeter=0;" edge="1" parent="1" source="w" target="b">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="8. ListRooms" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.505;exitPerimeter=0;entryX=0.5;entryY=0.505;entryPerimeter=0;" edge="1" parent="1" source="b" target="l">
+          <mxGeometry x="-0.5" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="9. stanze attive" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.5446;exitPerimeter=0;entryX=0.5;entryY=0.5446;entryPerimeter=0;" edge="1" parent="1" source="l" target="b">
+          <mxGeometry x="0.5" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="10. sid, name, numParticipant" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.5842;exitPerimeter=0;entryX=0.5;entryY=0.5842;entryPerimeter=0;" edge="1" parent="1" source="b" target="w">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m10" value="11. GET /token?room=..." style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.6733;exitPerimeter=0;entryX=0.5;entryY=0.6733;entryPerimeter=0;" edge="1" parent="1" source="w" target="b">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=0.703;exitPerimeter=0;entryX=0.5;entryY=0.7327;entryPerimeter=0;" edge="1" parent="1" source="b" target="b">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="790" />
+              <mxPoint x="640" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mt11" value="12. Firma il token viewer: solo microfono,&lt;br&gt;identity &amp;lt;userId&amp;gt;:&amp;lt;8 hex&amp;gt;" style="html=1;whiteSpace=wrap;fontSize=12;text;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="648" y="782" width="300" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="m12" value="13. token viewer, URL LiveKit" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#3465a4;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;verticalAlign=bottom;exitX=0.5;exitY=0.7723;exitPerimeter=0;entryX=0.5;entryY=0.7723;entryPerimeter=0;" edge="1" parent="1" source="b" target="w">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m13" value="14. Connessione WebRTC con il token" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.8416;exitPerimeter=0;entryX=0.5;entryY=0.8416;entryPerimeter=0;" edge="1" parent="1" source="w" target="l">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m14" value="15. Video e audio del visore" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.901;exitPerimeter=0;entryX=0.5;entryY=0.901;entryPerimeter=0;" edge="1" parent="1" source="l" target="w">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="m15" value="16. Pubblica il microfono" style="html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;endFill=1;verticalAlign=bottom;exitX=0.5;exitY=0.9604;exitPerimeter=0;entryX=0.5;entryY=0.9604;entryPerimeter=0;" edge="1" parent="1" source="w" target="l">
+          <mxGeometry x="0" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="n0" value="&lt;b&gt;Sessione scaduta&lt;/b&gt;&lt;br&gt;Con accessToken scaduto o risposta 401 il browser chiama POST /auth/refresh e ripete la richiesta. Se il rinnovo fallisce, torna al login." style="html=1;whiteSpace=wrap;fontSize=12;shape=note;size=12;align=left;spacing=8;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="340" width="280" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

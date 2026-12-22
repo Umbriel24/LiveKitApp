@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1502821012598427584}
   - component: {fileID: 238715049321476806}
   - component: {fileID: 6445259358978224092}
+  - component: {fileID: 1677379386381151479}
   m_Layer: 0
   m_Name: LiveKitHost
   m_TagString: Untagged
@@ -48,6 +49,7 @@ MonoBehaviour:
   targetCamera: {fileID: 0}
   setupPassthroughCamera: 0
   captureCameraImage: 1
+  flipVertically: 1
 --- !u!114 &6445259358978224092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65,4 +67,31 @@ MonoBehaviour:
   userId: 
   displayName: 
   connectOnStart: 1
+  streamCompositor: {fileID: 1677379386381151479}
   cameraSource: {fileID: 238715049321476806}
+--- !u!114 &1677379386381151479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4777540013389646356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801ac568834f4aa79196bbd7f715e498, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveKitHost.StreamCompositor
+  initialMode: 0
+  controlHeadsetView: 1
+  headCamera: {fileID: 0}
+  cameraSource: {fileID: 238715049321476806}
+  outputSize: {x: 1280, y: 960}
+  frameRate: 30
+  virtualLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  arCameraPositionOffset: {x: 0, y: 0, z: 0}
+  arCameraRotationOffset: {x: 0, y: 0, z: 0}
+  arFallbackVerticalFov: 60
+  vrVerticalFov: 90
+  vrBackgroundColor: {r: 0, g: 0, b: 0, a: 1}

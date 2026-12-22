@@ -26,8 +26,11 @@ namespace LiveKitHost {
         [SerializeField] private bool connectOnStart = true;
 
         [Header("Video")]
-        [Tooltip("Sorgente della camera reale del visore. Vuoto = cerca ArBootstrap sullo stesso GameObject; " +
-                 "se non c'è, viene pubblicato lo schermo di Unity.")]
+        [Tooltip("Immagine composta (AR o VR, con gli oggetti virtuali). Vuoto = StreamCompositor sullo stesso GameObject. " +
+                 "Ha la precedenza su Camera Source.")]
+        [SerializeField] private StreamCompositor streamCompositor;
+        [Tooltip("Camera reale del visore senza oggetti virtuali, usata se non c'è uno StreamCompositor. " +
+                 "Vuoto = ArBootstrap sullo stesso GameObject. Senza nessuna delle due viene pubblicato lo schermo di Unity.")]
         [SerializeField] private ArBootstrap cameraSource;
 
         private Room _room;
@@ -39,6 +42,7 @@ namespace LiveKitHost {
             if (string.IsNullOrWhiteSpace(userId)) userId = Guid.NewGuid().ToString();
             if (string.IsNullOrWhiteSpace(displayName)) displayName = Guid.NewGuid().ToString();
             if (cameraSource == null) cameraSource = GetComponent<ArBootstrap>();
+            if (streamCompositor == null) streamCompositor = GetComponent<StreamCompositor>();
         }
 
         private bool HasActiveCameraSource => cameraSource != null && cameraSource.isActiveAndEnabled;
@@ -147,8 +151,13 @@ namespace LiveKitHost {
             Debug.Log("[LobbyHost] Microfono pubblicato");
         }
 
-        //Sul visore, con ArBootstrap, pubblica la camera reale; altrimenti lo schermo di Unity
+        //Ordine di preferenza: immagine composta (StreamCompositor), camera reale (ArBootstrap), schermo di Unity
         private IEnumerator CreateVideoSource() {
+            if (streamCompositor != null && streamCompositor.isActiveAndEnabled && streamCompositor.OutputTexture != null) {
+                _videoSource = new TextureVideoSource(streamCompositor.OutputTexture);
+                yield break;
+            }
+
             if (IsAndroidPlayer && HasActiveCameraSource) {
                 const float timeoutSeconds = 30f;
                 var deadline = Time.realtimeSinceStartup + timeoutSeconds;

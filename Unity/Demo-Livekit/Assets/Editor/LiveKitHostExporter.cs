@@ -30,9 +30,42 @@ public static class LiveKitHostExporter {
         if (!Application.isBatchMode) EditorUtility.RevealInFinder(fullPath);
     }
 
-    //Crea il prefab solo se manca: le modifiche fatte a mano al prefab non vengono sovrascritte
+    //Crea il prefab se manca e aggiunge i componenti introdotti dopo la sua creazione.
+    //I valori già presenti nel prefab non vengono sovrascritti.
     private static void EnsurePrefab() {
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null) return;
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null) CreatePrefab();
+
+        var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+        try {
+            var changed = false;
+
+            var compositor = root.GetComponent<StreamCompositor>();
+            if (compositor == null) {
+                compositor = root.AddComponent<StreamCompositor>();
+                var compositorSettings = new SerializedObject(compositor);
+                compositorSettings.FindProperty("cameraSource").objectReferenceValue = root.GetComponent<ArBootstrap>();
+                compositorSettings.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+
+            var hostSettings = new SerializedObject(root.GetComponent<LobbyHost>());
+            var hostCompositor = hostSettings.FindProperty("streamCompositor");
+            if (hostCompositor.objectReferenceValue == null) {
+                hostCompositor.objectReferenceValue = compositor;
+                hostSettings.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+
+            if (changed) {
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                Debug.Log($"[LiveKitHostExporter] Prefab aggiornato: {PrefabPath}");
+            }
+        } finally {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static void CreatePrefab() {
         if (!AssetDatabase.IsValidFolder(PrefabFolder)) AssetDatabase.CreateFolder(PackageRoot, "Prefabs");
 
         var root = new GameObject("LiveKitHost");
