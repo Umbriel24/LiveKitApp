@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 96290251}
   - component: {fileID: 96290250}
   - component: {fileID: 96290252}
+  - component: {fileID: 96290253}
   m_Layer: 0
   m_Name: LobbyHost
   m_TagString: Untagged
@@ -154,6 +155,7 @@ MonoBehaviour:
   userId: 
   displayName: 
   connectOnStart: 1
+  streamCompositor: {fileID: 96290253}
   cameraSource: {fileID: 96290252}
 --- !u!114 &96290252
 MonoBehaviour:
@@ -170,6 +172,19 @@ MonoBehaviour:
   targetCamera: {fileID: 0}
   setupPassthroughCamera: 1
   captureCameraImage: 1
+--- !u!114 &96290253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96290249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801ac568834f4aa79196bbd7f715e498, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveKitHost.StreamCompositor
+  cameraSource: {fileID: 96290252}
 --- !u!4 &96290251
 Transform:
   m_ObjectHideFlags: 0
