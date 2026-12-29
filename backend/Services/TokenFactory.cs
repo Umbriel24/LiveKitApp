@@ -12,9 +12,10 @@ public class TokenFactory {
         _options = options.Value;
     }
 
-    //Token con publish di audio e video
+    //Token con publish di microfono e schermo. Serve anche "screen_share_audio": il browser può condividere
+    //lo schermo con il suo audio e, se quella traccia viene rifiutata, il client LiveKit ferma anche il video
     public TokenResult CreateHostToken(string identity, string room, string name) {
-        return CreateToken(identity, room, name, new List<string> { "microphone", "screen_share" });
+        return CreateToken(identity, room, name, new List<string> { "microphone", "screen_share", "screen_share_audio" });
     }
     
     //Token con publish del solo audio

@@ -12,10 +12,10 @@ public class TokenFactoryTests {
     }));
 
     [Fact]
-    public void L_host_pubblica_microfono_e_schermo() {
+    public void L_host_pubblica_microfono_e_schermo_con_audio() {
         var jwt = new LiveKitJwt(_factory.CreateHostToken("visore-01", "stanza", "Visore A").Token);
 
-        Assert.Equal(["microphone", "screen_share"], jwt.PublishSources);
+        Assert.Equal(["microphone", "screen_share", "screen_share_audio"], jwt.PublishSources);
     }
 
     [Fact]
