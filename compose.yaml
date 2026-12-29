@@ -27,6 +27,7 @@
       Livekit__PublicUrl: ${LIVEKIT_PUBLIC_URL:-ws://localhost:7880}
       Livekit__ApiKey: ${LIVEKIT_API_KEY}           # stesse chiavi del .env
       Livekit__ApiSecret: ${LIVEKIT_API_SECRET}
+      Cors__AllowedOrigins__0: ${FRONTEND_ORIGIN:-http://localhost:5173} # unica origine accettata dal backend
       DatabasePassword: ${MSSQL_SA_PASSWORD}
       ConnectionStrings__DefaultConnection: "Server=mssql_db,1433;Database=LiveKitApp;User Id=sa;TrustServerCertificate=True"
       # Account operatore creato al primo avvio (non esiste registrazione aperta)
