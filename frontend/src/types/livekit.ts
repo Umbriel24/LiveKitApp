@@ -1,6 +1,9 @@
 export interface RoomDetails {
   sid: string;
+  /** Nome univoco della stanza (GUID), usato per connettersi */
   name: string;
+  /** Nome mostrato, scelto da chi ha creato la stanza */
+  displayName: string;
   numParticipant: number;
 }
 

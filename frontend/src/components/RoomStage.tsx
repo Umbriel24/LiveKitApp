@@ -2,7 +2,6 @@ import React from 'react';
 import {
   LiveKitRoom,
   VideoConference,
-  RoomAudioRenderer,
 } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { LogOut, Radio, Headphones, ShieldAlert, Loader2 } from 'lucide-react';
@@ -10,6 +9,8 @@ import { TokenResponse } from '../types/livekit';
 
 interface RoomStageProps {
   selectedRoom: string | null;
+  /** Nome mostrato al posto del GUID della stanza */
+  roomLabel: string | null;
   connectionDetails: TokenResponse | null;
   isConnecting: boolean;
   error: string | null;
@@ -18,6 +19,7 @@ interface RoomStageProps {
 
 export const RoomStage: React.FC<RoomStageProps> = ({
   selectedRoom,
+  roomLabel,
   connectionDetails,
   isConnecting,
   error,
@@ -46,7 +48,7 @@ export const RoomStage: React.FC<RoomStageProps> = ({
       <main className="discord-stage loading-stage">
         <div className="loading-container">
           <Loader2 size={44} className="spinning" />
-          <h2 className="loading-title">Connessione a #{selectedRoom}...</h2>
+          <h2 className="loading-title">Connessione a #{roomLabel}...</h2>
           <p className="loading-subtitle">Richiesta token di autenticazione e inizializzazione WebRTC...</p>
         </div>
       </main>
@@ -76,7 +78,7 @@ export const RoomStage: React.FC<RoomStageProps> = ({
       <header className="stage-header">
         <div className="stage-room-info">
           <Radio size={20} className="stage-header-icon" />
-          <span className="stage-room-name">{selectedRoom}</span>
+          <span className="stage-room-name" title={selectedRoom}>{roomLabel}</span>
           <span className="stage-status-pill">In Chiamata</span>
         </div>
 
@@ -102,10 +104,8 @@ export const RoomStage: React.FC<RoomStageProps> = ({
           data-lk-theme="default"
           style={{ height: '100%', width: '100%' }}
         >
-          {/* Layout videoconferenza completo con griglia video, speaker attivo e controlli */}
+          {/* Layout completo: griglia video, speaker attivo, controlli e audio dei partecipanti remoti */}
           <VideoConference />
-          {/* Renderer audio globale per ascoltare i partecipanti remoti */}
-          <RoomAudioRenderer />
         </LiveKitRoom>
       </div>
     </main>

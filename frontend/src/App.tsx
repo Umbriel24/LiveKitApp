@@ -168,6 +168,9 @@ export function App() {
     loadRooms(false);
   };
 
+  // Finché la stanza non è nell'elenco (es. appena creata) si mostra il suo nome tecnico
+  const selectedRoomLabel = rooms.find((room) => room.name === selectedRoom)?.displayName ?? selectedRoom;
+
   if (auth.status === 'checking') {
     return <div className="login-screen" aria-busy="true" />;
   }
@@ -197,6 +200,7 @@ export function App() {
       ) : (
         <RoomStage
           selectedRoom={selectedRoom}
+          roomLabel={selectedRoomLabel}
           connectionDetails={connectionDetails}
           isConnecting={isConnecting}
           error={connectionError}

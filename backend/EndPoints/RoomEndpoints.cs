@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using Livekit.Server.Sdk.Dotnet;
+﻿using Livekit.Server.Sdk.Dotnet;
 using LiveKitApp.Backend.Contracts;
 using LiveKitApp.Backend.Services;
 
@@ -21,8 +20,9 @@ public static class RoomEndpoints {
                 .. from room in rooms
                 let sid = room.Sid
                 let name = room.Name
+                let displayName = RoomMetadata.ReadDisplayName(room.Metadata, fallback: room.Name)
                 let numParticipant = room.NumParticipants
-                select new RoomDetailsToShow(sid, name, numParticipant)
+                select new RoomDetailsToShow(sid, name, displayName, numParticipant)
             ];
             return Results.Ok(roomList);
         }).RequireAuthorization();
@@ -36,9 +36,7 @@ public static class RoomEndpoints {
                 Name = roomNameGuid,
                 EmptyTimeout = emptyTimeoutInSeconds,
                 DepartureTimeout = departureTimeSeconds,
-                Metadata = JsonSerializer.Serialize(new {
-                    displayName = request.DisplayName,
-                })
+                Metadata = new RoomMetadata(request.DisplayName).ToJson()
             };
 
             //Creazione stanza

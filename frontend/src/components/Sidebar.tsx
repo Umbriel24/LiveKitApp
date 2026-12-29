@@ -108,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <Hash size={18} className="channel-icon" />
                     )}
                     <span className="channel-name" title={room.name}>
-                      {room.name}
+                      {room.displayName}
                     </span>
                   </div>
 
