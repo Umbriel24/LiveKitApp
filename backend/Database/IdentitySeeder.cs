@@ -12,15 +12,18 @@ public static class IdentitySeeder {
         var provider = scope.ServiceProvider;
         var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(IdentitySeeder));
 
-        var db = provider.GetRequiredService<AppDbContext>();
-        await db.Database.MigrateAsync();
+        var config = provider.GetRequiredService<IConfiguration>();
+
+        //Disattivabile quando lo schema è gestito altrove (deploy con migration separate, test)
+        if (config.GetValue("Database:MigrateOnStartup", defaultValue: true)) {
+            await provider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+        }
 
         var roleManager = provider.GetRequiredService<RoleManager<IdentityRole>>();
         if (!await roleManager.RoleExistsAsync(Roles.Admin)) {
             await roleManager.CreateAsync(new IdentityRole(Roles.Admin));
         }
 
-        var config = provider.GetRequiredService<IConfiguration>();
         var email = config["Seed:AdminEmail"];
         var password = config["Seed:AdminPassword"];
 

@@ -2,6 +2,9 @@
   <Folder Name="/backend/">
     <Project Path="backend/LiveKitApp.Backend.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LiveKitApp.Backend.Tests/LiveKitApp.Backend.Tests.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".env" />
     <File Path=".env.example" />
