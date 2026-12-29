@@ -73,6 +73,8 @@
   caddy:
     image: caddy:2
     profiles: [vm]
+    environment:
+      NODE_IP: ${NODE_IP:-127.0.0.1}   # usato dal Caddyfile come indirizzo dei siti
     ports:
       - "443:443"
       - "8443:8443"

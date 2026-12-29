@@ -1,22 +1,23 @@
+# L'IP arriva da NODE_IP nel file .env: qui non serve modificare nulla
 {
 	# Collegandosi tramite IP il browser non invia il nome del server (SNI)
-	default_sni 192.168.1.100
+	default_sni {$NODE_IP}
 }
 
 # Frontend
-https://192.168.1.100 {
+https://{$NODE_IP} {
 	tls internal
 	reverse_proxy frontend:80
 }
 
 # Backend
-https://192.168.1.100:8443 {
+https://{$NODE_IP}:8443 {
 	tls internal
 	reverse_proxy backend:8080
 }
 
 # LiveKit signaling (wss)
-https://192.168.1.100:7443 {
+https://{$NODE_IP}:7443 {
 	tls internal
 	reverse_proxy livekit:7880
 }
