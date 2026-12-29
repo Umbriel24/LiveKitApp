@@ -143,8 +143,7 @@ Il pulsante "Crea lobby (host)" della console segue lo stesso flusso del visore:
 
 I browser consentono l'uso del microfono solo in un contesto sicuro: `localhost` oppure HTTPS. Per usare la console da altri computer si attiva il profilo `vm`, che aggiunge Caddy con un'autorità di certificazione interna.
 
-1. In `Caddyfile`, sostituire tutte le occorrenze di `192.168.1.100` con l'IP del computer che ospita i servizi.
-2. In `.env`, impostare:
+1. In `.env`, impostare l'IP del computer che ospita i servizi (lo usa anche `Caddyfile`):
 
    ```bash
    NODE_IP=<IP_HOST>
@@ -153,7 +152,7 @@ I browser consentono l'uso del microfono solo in un contesto sicuro: `localhost`
    FRONTEND_ORIGIN=https://<IP_HOST>
    ```
 
-3. Avviare con il profilo `vm`:
+2. Avviare con il profilo `vm`:
 
    ```bash
    docker compose --profile vm up -d --build
@@ -161,7 +160,7 @@ I browser consentono l'uso del microfono solo in un contesto sicuro: `localhost`
 
    `--build` è necessario: `VITE_API_URL` viene inserito nel frontend durante la build.
 
-4. Aprire nel firewall le porte della tabella.
+3. Aprire nel firewall le porte della tabella.
 
 | Porta | Uso | Chi la usa |
 |---|---|---|
@@ -413,7 +412,7 @@ La stanza si chiude dopo 30 secondi se nessuno entra e 180 secondi dopo l'uscita
 
 | Token | Può pubblicare | Identità |
 |---|---|---|
-| Host (visore) | Microfono e condivisione schermo | `userId` della richiesta |
+| Host (visore) | Microfono e condivisione schermo, con il suo audio | `userId` della richiesta |
 | Operatore | Solo microfono | `<id utente>:<8 caratteri esadecimali>`, diversa a ogni richiesta |
 
 Il backend non verifica che la stanza richiesta in `/token` esista.
@@ -468,6 +467,6 @@ I messaggi del visore si leggono con `adb logcat -s Unity`; i prefissi sono `[Lo
 | Revoca dei token | Dopo un cambio password o l'eliminazione di un account, l'access token resta valido fino a 1 ora |
 | Account | Un solo ruolo (`Admin`), nessuna disattivazione, nessun cambio password autonomo, nessun registro delle operazioni |
 | Token nel browser | Salvati in `sessionStorage`, o in `localStorage` con "Ricordami": leggibili dagli script della pagina |
-| Indirizzi nel codice | `192.168.1.100` compare in `Caddyfile`, `SampleScene.unity`, `LiveKitHost.prefab` e `LiveKitHostExporter.cs` |
+| Indirizzi nel codice | `192.168.1.100` compare in `SampleScene.unity`, `LiveKitHost.prefab` e `LiveKitHostExporter.cs` |
 | Allineamento AR | Gli offset della camera partono da zero e vanno misurati sul dispositivo |
 | Test | Coprono solo il backend; frontend e Unity si verificano a mano |

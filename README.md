@@ -2,17 +2,9 @@
 
 [![CI](https://github.com/Umbriel24/LiveKitApp/actions/workflows/ci.yml/badge.svg)](https://github.com/Umbriel24/LiveKitApp/actions/workflows/ci.yml)
 
-Real-time audio and video between a Meta Quest 3 headset and operators in a web browser, built on [LiveKit](https://livekit.io) (WebRTC).
+LiveKitApp connects a Meta Quest 3 headset to a web browser with live video and two-way audio. The person wearing the headset streams what they see, and an operator watches from the browser and talks with them.
 
-The headset opens a room and streams what its wearer sees: the real world with virtual objects on top in AR, or the virtual scene in VR. Operators sign in from the browser, pick a room, watch the stream and talk with the wearer.
-
-I designed and developed this project to meet a need at work: Unity client, backend, web console and Docker setup.
-
-<!-- Demo: add screenshots or a GIF to docs/images/ and link them here, e.g.
-![Operator console showing the AR stream](docs/images/console.png)
--->
-
-## Architecture
+I built it because we needed this at work: someone at a desk had to see through the headset and guide the person wearing it. The stream works in AR, where virtual objects appear on top of the real world, and in VR.
 
 ```mermaid
 flowchart LR
@@ -23,31 +15,29 @@ flowchart LR
     livekit["LiveKit<br/>WebRTC server"]
 
     quest -- "create room" --> api
-    browser -- "sign in, list rooms, get token" --> api
+    browser -- "sign in, get token" --> api
     api --> db
-    api -- "room management" --> livekit
+    api -- "manage rooms" --> livekit
     quest <== "video out, audio both ways" ==> livekit
     browser <== "video in, audio both ways" ==> livekit
 ```
 
-| Part | Technologies |
+| Part | Built with |
 |---|---|
-| Headset | Unity 6, C#, URP, OpenXR, AR Foundation, LiveKit Unity SDK |
-| Backend | .NET 10, ASP.NET Core minimal APIs, ASP.NET Identity, EF Core, SQL Server |
-| Web console | React 18, TypeScript, Vite, LiveKit React components |
-| Infrastructure | Docker Compose, Caddy (HTTPS on the local network), GitHub Actions |
+| Headset | Unity 6, C#, OpenXR, AR Foundation, LiveKit Unity SDK |
+| Backend | .NET 10, ASP.NET Core, Identity, EF Core, SQL Server |
+| Web console | React, TypeScript, Vite |
+| Infrastructure | Docker Compose, Caddy, GitHub Actions |
 
-## Technical highlights
+The parts I would look at first:
 
-- **Switching between AR and VR without interrupting the stream.** Both modes are drawn into the same render texture, so the published video track never changes. In AR, the headset camera image is combined with a second render of the virtual objects, using the field of view of the physical camera. See [`StreamCompositor.cs`](Unity/Demo-Livekit/Assets/LiveKitHost/Runtime/StreamCompositor.cs).
-- **Permissions set by the server.** LiveKit credentials never leave the backend. Each client receives a token for a single room: the headset can publish its microphone and video, an operator only a microphone. See [`TokenFactory.cs`](backend/Services/TokenFactory.cs).
-- **Operator identity comes from the login.** The browser cannot choose its own name or ID. The same operator can join from several tabs without being disconnected. See [`TokenEndpoints.cs`](backend/EndPoints/TokenEndpoints.cs).
-- **One token refresh at a time.** When several requests find an expired session, they share a single refresh call. See [`api.ts`](frontend/src/services/api.ts).
-- **Reusable Unity package.** The headset components live in one folder that can be exported and added to other projects. See the [LiveKitHost guide](Unity/Demo-Livekit/Assets/LiveKitHost/README.md).
+- [`StreamCompositor.cs`](Unity/Demo-Livekit/Assets/LiveKitHost/Runtime/StreamCompositor.cs) combines the headset camera with the virtual objects, and switches between AR and VR without interrupting the video.
+- [`TokenFactory.cs`](backend/Services/TokenFactory.cs) decides what each client can do. The LiveKit keys stay on the backend, and an operator can only publish a microphone.
+- [`api.ts`](frontend/src/services/api.ts) keeps the operator signed in, with a single token refresh even when several requests expire together.
 
-## Try it without a headset
+## Installation
 
-You need Docker with Compose v2.
+You need Docker with Compose v2. The headset is optional: two people can also use it from two browsers.
 
 ```bash
 git clone https://github.com/Umbriel24/LiveKitApp.git
@@ -55,29 +45,102 @@ cd LiveKitApp
 cp .env.example .env
 ```
 
-Fill in the three empty values in `.env`: `MSSQL_SA_PASSWORD`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Both passwords need upper and lower case letters, a number and a symbol; the SQL Server one needs at least 8 characters. Then start everything:
+All the settings are in `.env`. Three of them are empty and you must fill them in:
+
+| Variable | What to put |
+|---|---|
+| `MSSQL_SA_PASSWORD` | A password for the database: at least 8 characters, with upper and lower case letters, a number and a symbol |
+| `ADMIN_EMAIL` | The email you will use to sign in as admin |
+| `ADMIN_PASSWORD` | The admin password: at least 6 characters, with upper and lower case letters, a number and a symbol |
+
+The other values already work if everything runs on one computer. Start it with:
 
 ```bash
 docker compose up -d --build
 ```
 
-1. Open http://localhost:5173 and sign in with the admin account.
-2. Select **Crea lobby (host)** and share your screen: this follows the same steps as the headset.
-3. Sign in from a second browser window and join the room from the list.
+The console is at http://localhost:5173 and the API at http://localhost:5250.
 
-The interface is in Italian. The [full manual](docs/manuale.md), also in Italian, covers headset setup, access from other computers, configuration and the REST API.
+### Using it from other computers
 
-## Tests
+Browsers only allow the microphone on `localhost` or over HTTPS, so on a local network you also need to change these values. Replace `<IP>` with the address of the computer running Docker:
+
+| Variable | Value |
+|---|---|
+| `NODE_IP` | `<IP>` |
+| `VITE_API_URL` | `https://<IP>:8443` |
+| `LIVEKIT_PUBLIC_URL` | `wss://<IP>:7443` |
+| `FRONTEND_ORIGIN` | `https://<IP>` |
+| `LIVEKIT_API_KEY` | A name of your choice |
+| `LIVEKIT_API_SECRET` | A random string of at least 32 characters, for example from `openssl rand -hex 32` |
+
+Then start it with the `vm` profile, which adds HTTPS:
+
+```bash
+docker compose --profile vm up -d --build
+```
+
+Open the firewall for TCP ports 443, 8443, 7443 and 7881, and UDP port 7882. The certificate is self-signed, so on each computer open `https://<IP>:8443` and `https://<IP>:7443` once and accept it, then go to `https://<IP>`.
+
+## Usage
+
+**From the browser.** Sign in with the admin account, pick a room from the list and allow the microphone. Admins can create the other accounts from "Gestione utenti". The interface is in Italian.
+
+**From two browsers.** One person presses "Crea lobby (host)" and then "Share screen". The other signs in, picks that room and sees the shared screen. Both can talk. An empty room stays in the list for up to three minutes, so choose the one with someone in it.
+
+**From the headset.** Open `Unity/Demo-Livekit` with Unity 6000.3.21f1, select the `LobbyHost` object in `SampleScene` and set these fields, where `<IP>` is the computer running Docker:
+
+| Field | Value |
+|---|---|
+| `Backend Url` | `http://<IP>:5250` |
+| `Livekit Url Override` | `ws://<IP>:7880` |
+| `Display Name` | The name operators will see in the room list |
+
+Set `NODE_IP=<IP>` in `.env` too, open TCP ports 5250 and 7880, then build for Android. The headset creates its room when the app starts, and button A on the right controller switches between AR and VR. The [manual](docs/manuale.md#7-visore-unity) (in Italian) has the full setup.
+
+**In another Unity project.** The headset code is a separate package with [its own guide](Unity/Demo-Livekit/Assets/LiveKitHost/README.md).
+
+**Running the tests.** With the .NET 10 SDK installed:
 
 ```bash
 dotnet test tests/LiveKitApp.Backend.Tests
 ```
 
-The tests start the real API in memory, with SQLite in place of SQL Server. They cover token permissions, sign-in, admin-only endpoints and CORS. GitHub Actions runs them on every push to `master`, along with the frontend build.
+They cover the backend only. I check the console and the headset by hand.
 
-## Known limitations
+## Examples
 
-- Creating a room does not require authentication yet. Per-device keys are planned; the database table for them already exists.
-- After a password change or account deletion, an access token already issued stays valid for up to one hour.
-- The alignment between virtual objects and the camera image must be calibrated by hand on each device.
-- The frontend and the Unity client have no automated tests.
+<!-- Screenshots: put the images in docs/images/ and add them here, e.g.
+![AR stream seen from the operator console](docs/images/console.png)
+-->
+
+**Try it without a headset**
+
+1. Sign in, press "Crea lobby (host)", then "Share screen". The browser now takes the place of the headset.
+2. Open a private window or another browser, sign in (the same account works) and join the room from the list.
+3. The second window shows the shared screen, and the two can talk. On a single computer, use headphones to avoid echo.
+
+**Create a room from the command line**, as the headset does:
+
+```bash
+curl -X POST http://localhost:5250/rooms \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "headset-01", "displayName": "Headset A"}'
+```
+
+```json
+{
+  "roomName": "af8f807e-2720-4ab1-aab3-76245d2bc37e",
+  "connection": { "token": "eyJhbGciOi...", "url": "ws://localhost:7880" }
+}
+```
+
+This endpoint does not require a login yet, so don't expose the backend to the internet as it is. Giving each headset its own key is the next step. The manual lists the [full API](docs/manuale.md#9-api-rest) and the other [known limits](docs/manuale.md#11-limiti-noti).
+
+## License
+
+[MIT](LICENSE): you can use, modify and share the code, as long as you keep the copyright notice.
+
+## Contact
+
+I'm Umberto, and I designed and developed this project. For questions, open an [issue](https://github.com/Umbriel24/LiveKitApp/issues) or find me on GitHub as [Umbriel24](https://github.com/Umbriel24).
