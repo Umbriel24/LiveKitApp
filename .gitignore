@@ -10,6 +10,7 @@ obj/
 # Node
 node_modules/
 dist/
+*.tsbuildinfo
 
 # Unity
 Unity/Demo-Livekit/Library
@@ -32,6 +33,3 @@ Unity/Demo-Livekit/*.sln
 # Livekit
 livekit.dev.local
 livekit.myhost.com
-
-# Altro
-docs
